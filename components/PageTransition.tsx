@@ -1,12 +1,10 @@
 "use client";
 
 import { useRef, useEffect } from "react";
-import { usePathname } from "next/navigation";
 import gsap from "gsap";
 
 export function PageTransition() {
   const curtainRef = useRef<HTMLDivElement>(null);
-  const pathname = usePathname();
 
   useEffect(() => {
     // Ensure curtain starts off-screen on mount
@@ -14,18 +12,6 @@ export function PageTransition() {
       gsap.set(curtainRef.current, { yPercent: 100 });
     }
   }, []);
-
-  // Reset curtain when pathname changes (for future multi-page support)
-  useEffect(() => {
-    if (curtainRef.current) {
-      setTimeout(() => {
-        gsap.to(curtainRef.current, {
-          yPercent: 100,
-          duration: 0,
-        });
-      }, 50);
-    }
-  }, [pathname]);
 
   const triggerTransition = (callback?: () => void) => {
     // Check for reduced motion
@@ -127,9 +113,15 @@ export function PageTransition() {
 
   // Expose the trigger function globally
   useEffect(() => {
-    (window as any).__triggerPageTransition = triggerTransition;
+    (window as Window & {
+      __triggerPageTransition?: (callback?: () => void) => void;
+    })
+      .__triggerPageTransition = triggerTransition;
     return () => {
-      delete (window as any).__triggerPageTransition;
+      delete (window as Window & {
+        __triggerPageTransition?: (callback?: () => void) => void;
+      })
+        .__triggerPageTransition;
     };
   }, []);
 

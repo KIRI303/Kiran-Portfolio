@@ -4,6 +4,13 @@ export function About() {
   return (
     <section id="about" className="py-24 border-t border-gray-200">
       <div className="max-w-6xl mx-auto px-6">
+        <div
+          role="img"
+          aria-label="Profile photo placeholder"
+          className="mb-10 flex h-36 w-36 items-center justify-center overflow-hidden rounded-full border-2 border-neutral-300 bg-neutral-100 text-sm text-muted"
+        >
+          Add photo
+        </div>
         <TextReveal as="h2" className="text-3xl font-medium mb-16">
           <span className="block overflow-hidden"><span className="reveal-line-inner block">[ About Me ]</span></span>
         </TextReveal>
@@ -12,7 +19,7 @@ export function About() {
           <div>
             <p className="mb-6 text-foreground font-medium">
               <TextReveal as="span">
-                <span className="overflow-hidden inline-block"><span className="reveal-line-inner inline-block">I'm Kiran, an engineer and designer crafting digital tools and web applications.</span></span>
+                <span className="overflow-hidden inline-block"><span className="reveal-line-inner inline-block">I&apos;m Kiran, an engineer and designer crafting digital tools and web applications.</span></span>
               </TextReveal>
             </p>
             <p>
@@ -24,7 +31,7 @@ export function About() {
           <div>
             <p className="mb-6">
               <TextReveal as="span">
-                <span className="overflow-hidden inline-block"><span className="reveal-line-inner inline-block">When I'm not coding or designing, I'm exploring new technologies, contributing to open-source systems, and diving into dynamic interaction design.</span></span>
+                <span className="overflow-hidden inline-block"><span className="reveal-line-inner inline-block">When I&apos;m not coding or designing, I&apos;m exploring new technologies, contributing to open-source systems, and diving into dynamic interaction design.</span></span>
               </TextReveal>
             </p>
             <p>

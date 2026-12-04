@@ -17,7 +17,7 @@ export function Work() {
           <div key={index} className="group cursor-pointer">
             <div className="border-t border-gray-200 py-10 transition-colors group-hover:bg-gray-50 flex justify-between items-center -mx-6 px-6">
               <div className="flex-1">
-                <p className="text-sm text-muted mb-3 font-mono">{String(index + 1).padStart(2, 'O')} // {project.tags.join(", ")}</p>
+                <p className="text-sm text-muted mb-3 font-mono">{String(index + 1).padStart(2, "0")} {"//"} {project.tags.join(", ")}</p>
                 <h3 className="text-2xl font-medium group-hover:underline decoration-2 underline-offset-4">
                   <TextReveal duration={0.6} stagger={0.05} as="span">
                     <span className="overflow-hidden inline-block"><span className="reveal-line-inner inline-block">{project.title}</span></span>

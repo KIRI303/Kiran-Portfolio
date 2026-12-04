@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { TextReveal } from "./ui/TextReveal";
 
 export function Footer() {
@@ -27,7 +28,7 @@ export function Footer() {
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-8 mb-20">
           <div>
             <TextReveal as="h2" className="text-4xl md:text-5xl font-medium tracking-tight mb-4">
-              <span className="block overflow-hidden"><span className="reveal-line-inner block">Let's build something together.</span></span>
+              <span className="block overflow-hidden"><span className="reveal-line-inner block">Let&apos;s build something together.</span></span>
             </TextReveal>
             <p className="text-muted text-lg">
               <TextReveal as="span">
@@ -57,9 +58,9 @@ export function Footer() {
           <div>
             <p className="font-semibold uppercase tracking-wider text-xs text-muted mb-4">Navigation</p>
             <ul className="space-y-2">
-              <li><a href="#projects" className="hover:text-muted transition-colors">Projects</a></li>
-              <li><a href="#about" className="hover:text-muted transition-colors">About</a></li>
-              <li><a href="#contact" className="hover:text-muted transition-colors">Contact</a></li>
+              <li><Link href="/projects" className="hover:text-muted transition-colors">Projects</Link></li>
+              <li><Link href="/about" className="hover:text-muted transition-colors">About</Link></li>
+              <li><Link href="/#contact" className="hover:text-muted transition-colors">Contact</Link></li>
             </ul>
           </div>
 

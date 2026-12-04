@@ -98,7 +98,7 @@ export function TextReveal({
 
   return (
     <Component
-      ref={containerRef as any}
+      ref={containerRef as React.Ref<HTMLElement>}
       className={className}
       style={{ opacity: animateOnLoad ? 1 : 0 }}
     >

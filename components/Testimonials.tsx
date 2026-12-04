@@ -35,7 +35,7 @@ export function Testimonials() {
             <div key={idx} className="border-l-2 border-neutral-900 pl-6 py-2">
               <p className="text-lg text-neutral-700 leading-relaxed mb-6 italic">
                 <TextReveal as="span">
-                  <span className="overflow-hidden inline-block"><span className="reveal-line-inner inline-block">"{t.quote}"</span></span>
+                  <span className="overflow-hidden inline-block"><span className="reveal-line-inner inline-block">&quot;{t.quote}&quot;</span></span>
                 </TextReveal>
               </p>
               <div>

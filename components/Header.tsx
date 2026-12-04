@@ -1,21 +1,25 @@
 "use client";
 
 import { useRef, useEffect, useCallback } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 
+declare global {
+  interface Window {
+    __triggerPageTransition?: (callback?: () => void) => void;
+  }
+}
+
 export function Header() {
   const links = [
-    { name: "Projects", href: "#projects" },
-    { name: "About", href: "#about" },
-    { name: "Archive", href: "#archive" },
-    { name: "Let's Talk", href: "#contact" },
+    { name: "Projects", href: "/projects" },
+    { name: "About", href: "/about" },
   ];
 
   const headerRef = useRef<HTMLElement>(null);
   const router = useRouter();
-
   const playEntranceAnimation = useCallback(() => {
     // Check for reduced motion
     const prefersReducedMotion = window.matchMedia(
@@ -84,16 +88,30 @@ export function Header() {
     };
   }, [playEntranceAnimation]);
 
-  const handleLogoClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+  const handleNavigation = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    href: string,
+  ) => {
+    if (
+      e.button !== 0 ||
+      e.metaKey ||
+      e.ctrlKey ||
+      e.shiftKey ||
+      e.altKey ||
+      e.currentTarget.target === "_blank"
+    ) {
+      return;
+    }
+
     e.preventDefault();
 
-    // Trigger page transition if available
-    const triggerTransition = (window as any).__triggerPageTransition;
+    const triggerTransition = window.__triggerPageTransition;
     if (triggerTransition) {
-      triggerTransition();
+      triggerTransition(() => {
+        router.push(href);
+      });
     } else {
-      // Fallback: scroll to top
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      router.push(href);
     }
   };
 
@@ -105,23 +123,24 @@ export function Header() {
       <div className="navbar-transition-inner">
         <nav className="max-w-6xl mx-auto px-6 flex justify-between items-center text-sm font-medium">
           <div className="overflow-hidden">
-            <a
+            <Link
               href="/"
-              onClick={handleLogoClick}
+              onClick={(event) => handleNavigation(event, "/")}
               className="nav-logo block text-xl font-bold"
             >
               Kiran
-            </a>
+            </Link>
           </div>
           <div className="flex gap-8">
             {links.map((link) => (
               <div key={link.name} className="overflow-hidden">
-                <a
+                <Link
                   href={link.href}
+                  onClick={(event) => handleNavigation(event, link.href)}
                   className="nav-link block hover:text-muted transition-colors"
                 >
                   {link.name}
-                </a>
+                </Link>
               </div>
             ))}
           </div>
