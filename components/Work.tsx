@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
 import { projects } from "../data/projects";
 import { TextReveal } from "./ui/TextReveal";
 
@@ -12,6 +13,8 @@ const artworkBackgrounds = [
 
 export function Work() {
   const [activeService, setActiveService] = useState("All projects");
+  const projectGridRef = useRef<HTMLDivElement>(null);
+  const filterExitRef = useRef<gsap.core.Tween | null>(null);
   const services = Array.from(new Set(projects.flatMap((project) => project.tags)));
   const filteredProjects =
     activeService === "All projects"
@@ -19,6 +22,74 @@ export function Work() {
       : projects.filter((project) => project.tags.includes(activeService));
 
   const filters = ["All projects", ...services];
+
+  useEffect(() => {
+    const cards =
+      projectGridRef.current?.querySelectorAll<HTMLElement>(".project-card");
+    if (!cards?.length) return;
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      gsap.set(cards, { clearProps: "all" });
+      return;
+    }
+
+    const animation = gsap.fromTo(
+      cards,
+      { autoAlpha: 0, y: 22, scale: 0.985, filter: "blur(5px)" },
+      {
+        autoAlpha: 1,
+        y: 0,
+        scale: 1,
+        filter: "blur(0px)",
+        duration: 0.65,
+        stagger: 0.09,
+        ease: "power3.out",
+        clearProps: "filter,transform,opacity,visibility",
+      },
+    );
+
+    return () => {
+      animation.kill();
+    };
+  }, [activeService]);
+
+  useEffect(
+    () => () => {
+      filterExitRef.current?.kill();
+    },
+    [],
+  );
+
+  const selectService = (service: string) => {
+    if (service === activeService) return;
+
+    filterExitRef.current?.kill();
+    const cards =
+      projectGridRef.current?.querySelectorAll<HTMLElement>(".project-card");
+
+    if (
+      !cards?.length ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      setActiveService(service);
+      return;
+    }
+
+    gsap.killTweensOf(cards);
+    filterExitRef.current = gsap.to(cards, {
+      autoAlpha: 0,
+      y: 16,
+      scale: 0.985,
+      filter: "blur(4px)",
+      duration: 0.24,
+      stagger: 0.035,
+      ease: "power2.in",
+      onComplete: () => {
+        filterExitRef.current = null;
+        setActiveService(service);
+      },
+    });
+  };
 
   return (
     <section
@@ -44,7 +115,7 @@ export function Work() {
                   key={service}
                   type="button"
                   aria-pressed={isActive}
-                  onClick={() => setActiveService(service)}
+                  onClick={() => selectService(service)}
                   className={`min-h-9 px-3 py-2 text-left text-sm font-semibold transition-colors ${
                     isActive
                       ? "bg-[#292824] text-white"
@@ -58,9 +129,15 @@ export function Work() {
           </div>
         </aside>
 
-        <div className="grid grid-cols-1 gap-x-5 gap-y-16 sm:grid-cols-2 2xl:grid-cols-3">
+        <div
+          ref={projectGridRef}
+          className="grid grid-cols-1 gap-x-5 gap-y-16 sm:grid-cols-2 2xl:grid-cols-3"
+        >
           {filteredProjects.map((project, index) => (
-            <article key={project.title} className="group min-w-0">
+            <article
+              key={project.title}
+              className="project-card group min-w-0"
+            >
               <div
                 role="img"
                 aria-label={`${project.title} project preview placeholder`}

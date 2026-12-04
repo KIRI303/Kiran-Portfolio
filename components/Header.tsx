@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useEffect, useCallback } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useGSAP } from "@gsap/react";
@@ -12,29 +12,32 @@ declare global {
   }
 }
 
-export function Header() {
-  const links = [
-    { name: "Projects", href: "/projects" },
-    { name: "About", href: "/about" },
-  ];
+const menuLinks = [
+  { name: "Home", href: "/" },
+  { name: "Work", href: "/projects" },
+  { name: "About", href: "/about" },
+];
 
+export function Header() {
   const headerRef = useRef<HTMLElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const menuBackdropRef = useRef<HTMLButtonElement>(null);
+  const menuPanelRef = useRef<HTMLElement>(null);
+  const menuAnimationRef = useRef<gsap.core.Timeline | null>(null);
   const router = useRouter();
+  const [menuOpen, setMenuOpen] = useState(false);
+
   const playEntranceAnimation = useCallback(() => {
-    // Check for reduced motion
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
-    if (prefersReducedMotion) return;
-
-    if (!headerRef.current) return;
+    if (prefersReducedMotion || !headerRef.current) return;
 
     const logo = headerRef.current.querySelector(".nav-logo");
     const navLinks = headerRef.current.querySelectorAll(".nav-link");
 
     if (!logo && !navLinks.length) return;
 
-    // Animate logo first
     if (logo) {
       gsap.fromTo(
         logo,
@@ -45,12 +48,11 @@ export function Header() {
           duration: 1.3,
           ease: "power4.out",
           delay: 0.2,
-          clearProps: "transform,opacity"
-        }
+          clearProps: "transform,opacity",
+        },
       );
     }
 
-    // Stagger nav links with slight delay after logo starts
     if (navLinks.length) {
       gsap.fromTo(
         navLinks,
@@ -62,49 +64,124 @@ export function Header() {
           ease: "power4.out",
           stagger: 0.08,
           delay: 0.28,
-          clearProps: "transform,opacity"
-        }
+          clearProps: "transform,opacity",
+        },
       );
     }
   }, []);
 
-  // Initial entrance animation on mount
-  useGSAP(
-    () => {
-      playEntranceAnimation();
-    },
-    { scope: headerRef }
-  );
+  useGSAP(() => playEntranceAnimation(), { scope: headerRef });
 
-  // Listen for reset event from PageTransition
   useEffect(() => {
-    const handleReset = () => {
-      playEntranceAnimation();
-    };
-
+    const handleReset = () => playEntranceAnimation();
     window.addEventListener("resetNavbarAnimation", handleReset);
-    return () => {
-      window.removeEventListener("resetNavbarAnimation", handleReset);
-    };
+    return () => window.removeEventListener("resetNavbarAnimation", handleReset);
   }, [playEntranceAnimation]);
 
-  const handleNavigation = (
-    e: React.MouseEvent<HTMLAnchorElement>,
-    href: string,
-  ) => {
-    if (
-      e.button !== 0 ||
-      e.metaKey ||
-      e.ctrlKey ||
-      e.shiftKey ||
-      e.altKey ||
-      e.currentTarget.target === "_blank"
-    ) {
-      return;
+  const closeMenu = useCallback(
+    (afterClose?: () => void) => {
+      if (!menuOpen) {
+        afterClose?.();
+        return;
+      }
+
+      const panel = menuPanelRef.current;
+      const backdrop = menuBackdropRef.current;
+      const prefersReducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+
+      if (!panel || !backdrop || prefersReducedMotion) {
+        setMenuOpen(false);
+        afterClose?.();
+        return;
+      }
+
+      const links = panel.querySelectorAll(".menu-link");
+      menuAnimationRef.current?.kill();
+      menuAnimationRef.current = gsap
+        .timeline({
+          onComplete: () => {
+            setMenuOpen(false);
+            afterClose?.();
+          },
+        })
+        .to(links, {
+          y: 8,
+          opacity: 0,
+          duration: 0.18,
+          stagger: 0.025,
+          ease: "power2.in",
+        })
+        .to(
+          panel,
+          { xPercent: 100, duration: 0.42, ease: "power3.inOut" },
+          0,
+        )
+        .to(backdrop, { opacity: 0, duration: 0.35, ease: "power2.in" }, 0);
+    },
+    [menuOpen],
+  );
+
+  useEffect(() => {
+    if (!menuOpen || !menuPanelRef.current || !menuBackdropRef.current) return;
+
+    const panel = menuPanelRef.current;
+    const backdrop = menuBackdropRef.current;
+    const menuButton = menuButtonRef.current;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      gsap.set(backdrop, { opacity: 1 });
+      gsap.set(panel, { clearProps: "transform" });
+      gsap.set(panel.querySelectorAll(".menu-link"), {
+        clearProps: "transform,opacity",
+      });
+    } else {
+      menuAnimationRef.current = gsap
+        .timeline()
+        .fromTo(
+          backdrop,
+          { opacity: 0 },
+          { opacity: 1, duration: 0.32, ease: "power2.out" },
+          0,
+        )
+        .fromTo(
+          panel,
+          { xPercent: 100 },
+          { xPercent: 0, duration: 0.72, ease: "power4.out" },
+          0,
+        )
+        .fromTo(
+          panel.querySelectorAll(".menu-link"),
+          { y: 20, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.48,
+            stagger: 0.09,
+            ease: "power3.out",
+          },
+          0.28,
+        );
     }
 
-    e.preventDefault();
+    panel.querySelector<HTMLAnchorElement>(".menu-link")?.focus();
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closeMenu();
+    };
+    window.addEventListener("keydown", handleKeyDown);
 
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      menuAnimationRef.current?.kill();
+      document.body.style.overflow = previousOverflow;
+      menuButton?.focus();
+    };
+  }, [closeMenu, menuOpen]);
+
+  const navigateTo = (href: string) => {
     const triggerTransition = window.__triggerPageTransition;
     if (triggerTransition) {
       triggerTransition(() => {
@@ -115,37 +192,116 @@ export function Header() {
     }
   };
 
+  const handleLogoClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    if (
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
+      return;
+    }
+
+    event.preventDefault();
+    navigateTo("/");
+  };
+
+  const handleMenuLinkClick = (
+    event: React.MouseEvent<HTMLAnchorElement>,
+    href: string,
+  ) => {
+    if (
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
+      return;
+    }
+
+    event.preventDefault();
+    closeMenu(() => navigateTo(href));
+  };
+
   return (
-    <header
-      ref={headerRef}
-      className="fixed top-0 w-full z-50 bg-white/80 backdrop-blur-md py-6"
-    >
-      <div className="navbar-transition-inner">
-        <nav className="max-w-6xl mx-auto px-6 flex justify-between items-center text-sm font-medium">
-          <div className="overflow-hidden">
-            <Link
-              href="/"
-              onClick={(event) => handleNavigation(event, "/")}
-              className="nav-logo block text-xl font-bold"
-            >
-              Kiran
-            </Link>
-          </div>
-          <div className="flex gap-8">
-            {links.map((link) => (
-              <div key={link.name} className="overflow-hidden">
+    <>
+      <header
+        ref={headerRef}
+        className="fixed top-0 z-50 w-full bg-white/80 py-6 backdrop-blur-md"
+      >
+        <div className="navbar-transition-inner">
+          <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 text-sm font-medium">
+            <div className="overflow-hidden">
+              <Link
+                href="/"
+                onClick={handleLogoClick}
+                className="nav-logo block text-xl font-bold"
+              >
+                Kiran
+              </Link>
+            </div>
+            <div className="overflow-hidden">
+              <button
+                ref={menuButtonRef}
+                type="button"
+                aria-expanded={menuOpen}
+                aria-controls="site-menu"
+                onClick={() => setMenuOpen(true)}
+                className="nav-link border border-neutral-300 px-4 py-2 transition-colors hover:bg-neutral-900 hover:text-white"
+              >
+                Menu
+              </button>
+            </div>
+          </nav>
+        </div>
+      </header>
+
+      {menuOpen && (
+        <div className="fixed inset-0 z-[60]">
+          <button
+            ref={menuBackdropRef}
+            type="button"
+            aria-label="Close menu"
+            onClick={() => closeMenu()}
+            className="absolute inset-0 bg-black/25 opacity-0 backdrop-blur-md"
+          />
+          <aside
+            ref={menuPanelRef}
+            id="site-menu"
+            className="absolute inset-y-0 right-0 flex w-full max-w-[560px] flex-col justify-between bg-[#171715] p-8 text-white sm:p-12"
+          >
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={() => closeMenu()}
+                className="border border-white/40 px-4 py-2 text-sm transition-colors hover:bg-white hover:text-neutral-900"
+              >
+                Close
+              </button>
+            </div>
+
+            <nav aria-label="Main menu" className="flex flex-col items-start">
+              {menuLinks.map((link) => (
                 <Link
+                  key={link.name}
                   href={link.href}
-                  onClick={(event) => handleNavigation(event, link.href)}
-                  className="nav-link block hover:text-muted transition-colors"
+                  onClick={(event) => handleMenuLinkClick(event, link.href)}
+                  className="menu-link py-1 text-4xl font-medium tracking-tight text-white/75 transition-colors hover:text-white sm:text-5xl"
                 >
                   {link.name}
                 </Link>
-              </div>
-            ))}
-          </div>
-        </nav>
-      </div>
-    </header>
+              ))}
+            </nav>
+
+            <div className="flex justify-between border-t border-white/15 pt-5 text-xs text-white/60">
+              <span>Kiran</span>
+              <span>Portfolio</span>
+            </div>
+          </aside>
+        </div>
+      )}
+    </>
   );
 }
