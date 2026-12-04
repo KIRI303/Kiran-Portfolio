@@ -1,40 +1,114 @@
 "use client";
 
+import { useState } from "react";
 import { projects } from "../data/projects";
 import { TextReveal } from "./ui/TextReveal";
 
-export function Work() {
-  return (
-    <section id="projects" className="py-24 max-w-6xl mx-auto px-6">
-      <div className="flex items-end justify-between mb-16">
-        <TextReveal as="h2" className="text-3xl font-medium">
-          <span className="block overflow-hidden"><span className="reveal-line-inner block">[ Case Studies ]</span></span>
-        </TextReveal>
-      </div>
+const artworkBackgrounds = [
+  "radial-gradient(ellipse at 75% 28%, rgba(245, 222, 187, 0.9), transparent 34%), linear-gradient(145deg, #d6c3a9 0%, #92775e 48%, #342c28 100%)",
+  "radial-gradient(ellipse at 45% 45%, rgba(211, 226, 218, 0.65), transparent 32%), linear-gradient(155deg, #35413e 0%, #202625 55%, #111514 100%)",
+  "radial-gradient(ellipse at 68% 38%, rgba(231, 190, 135, 0.85), transparent 25%), linear-gradient(145deg, #bba58c 0%, #726251 52%, #382f29 100%)",
+];
 
-      <div className="space-y-4">
-        {projects.map((project, index) => (
-          <div key={index} className="group cursor-pointer">
-            <div className="border-t border-gray-200 py-10 transition-colors group-hover:bg-gray-50 flex justify-between items-center -mx-6 px-6">
-              <div className="flex-1">
-                <p className="text-sm text-muted mb-3 font-mono">{String(index + 1).padStart(2, "0")} {"//"} {project.tags.join(", ")}</p>
-                <h3 className="text-2xl font-medium group-hover:underline decoration-2 underline-offset-4">
-                  <TextReveal duration={0.6} stagger={0.05} as="span">
-                    <span className="overflow-hidden inline-block"><span className="reveal-line-inner inline-block">{project.title}</span></span>
-                  </TextReveal>
-                </h3>
-                <p className="mt-4 text-muted max-w-xl text-lg leading-relaxed">
-                  <TextReveal duration={0.6} stagger={0.05} as="span">
-                    <span className="overflow-hidden inline-block"><span className="reveal-line-inner inline-block">{project.description}</span></span>
-                  </TextReveal>
-                </p>
-              </div>
-              <div className="hidden md:block text-right">
-                <span className="text-sm uppercase tracking-widest font-semibold opacity-0 group-hover:opacity-100 transition-opacity">View Project →</span>
-              </div>
-            </div>
+export function Work() {
+  const [activeService, setActiveService] = useState("All projects");
+  const services = Array.from(new Set(projects.flatMap((project) => project.tags)));
+  const filteredProjects =
+    activeService === "All projects"
+      ? projects
+      : projects.filter((project) => project.tags.includes(activeService));
+
+  const filters = ["All projects", ...services];
+
+  return (
+    <section
+      id="projects"
+      className="min-h-screen bg-[#f2efe7] pb-24 pt-32 text-[#252421] selection:bg-neutral-900 selection:text-white"
+    >
+      <h1 className="sr-only">Projects</h1>
+      <div className="mx-auto grid max-w-[1760px] grid-cols-1 gap-10 px-6 sm:px-8 lg:grid-cols-[minmax(220px,1fr)_minmax(0,3fr)]">
+        <aside className="self-start lg:sticky lg:top-32">
+          <h2 className="mb-8 text-xs font-bold uppercase tracking-wider">
+            Filter by service
+          </h2>
+          <div
+            role="group"
+            aria-label="Filter projects by service"
+            className="grid grid-cols-2 gap-1"
+          >
+            {filters.map((service) => {
+              const isActive = activeService === service;
+
+              return (
+                <button
+                  key={service}
+                  type="button"
+                  aria-pressed={isActive}
+                  onClick={() => setActiveService(service)}
+                  className={`min-h-9 px-3 py-2 text-left text-sm font-semibold transition-colors ${
+                    isActive
+                      ? "bg-[#292824] text-white"
+                      : "bg-black/[0.045] text-neutral-600 hover:bg-black/[0.1] hover:text-neutral-900"
+                  }`}
+                >
+                  {service}
+                </button>
+              );
+            })}
           </div>
-        ))}
+        </aside>
+
+        <div className="grid grid-cols-1 gap-x-5 gap-y-16 sm:grid-cols-2 2xl:grid-cols-3">
+          {filteredProjects.map((project, index) => (
+            <article key={project.title} className="group min-w-0">
+              <div
+                role="img"
+                aria-label={`${project.title} project preview placeholder`}
+                className="relative mb-5 aspect-[4/5] overflow-hidden rounded-sm bg-neutral-300 transition-transform duration-500 group-hover:scale-[1.01]"
+                style={{
+                  backgroundImage:
+                    artworkBackgrounds[index % artworkBackgrounds.length],
+                }}
+              >
+                <div className="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-white/10" />
+                <div className="absolute left-[12%] top-[16%] h-[55%] w-[76%] border border-white/25 bg-white/[0.035] shadow-2xl shadow-black/20" />
+                <div className="absolute bottom-[13%] right-[12%] h-[24%] w-[34%] border border-white/20 bg-black/10 backdrop-blur-sm" />
+                <span className="absolute bottom-5 left-5 font-mono text-xs tracking-widest text-white/80">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+              </div>
+
+              <h2 className="mb-3 text-xl font-semibold tracking-tight">
+                <TextReveal duration={0.6} stagger={0.05} as="span">
+                  <span className="overflow-hidden inline-block">
+                    <span className="reveal-line-inner inline-block">
+                      {project.title}
+                    </span>
+                  </span>
+                </TextReveal>
+              </h2>
+              <p className="mb-4 text-[15px] leading-relaxed text-neutral-600">
+                <TextReveal duration={0.6} stagger={0.05} as="span">
+                  <span className="overflow-hidden inline-block">
+                    <span className="reveal-line-inner inline-block">
+                      {project.description}
+                    </span>
+                  </span>
+                </TextReveal>
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {project.tags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="bg-black/[0.055] px-2 py-1 text-[11px] leading-tight text-neutral-700"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            </article>
+          ))}
+        </div>
       </div>
     </section>
   );
