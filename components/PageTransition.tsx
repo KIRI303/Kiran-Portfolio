@@ -1,10 +1,20 @@
 "use client";
 
-import { useRef, useEffect } from "react";
+import { useCallback, useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 import gsap from "gsap";
+
+declare global {
+  interface Window {
+    __triggerPageTransition?: (href: string, callback?: () => void) => void;
+  }
+}
 
 export function PageTransition() {
   const curtainRef = useRef<HTMLDivElement>(null);
+  const isTransitioningRef = useRef(false);
+  const pendingPathnameRef = useRef<string | null>(null);
+  const pathname = usePathname();
 
   useEffect(() => {
     // Ensure curtain starts off-screen on mount
@@ -13,122 +23,135 @@ export function PageTransition() {
     }
   }, []);
 
-  const triggerTransition = (callback?: () => void) => {
-    // Check for reduced motion
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
+  const revealPage = useCallback(() => {
+    const curtain = curtainRef.current;
+    if (!curtain) return;
 
-    if (!curtainRef.current) return;
+    pendingPathnameRef.current = null;
+    window.scrollTo({ top: 0, behavior: "instant" });
 
-    if (prefersReducedMotion) {
-      // Skip animation, execute callback immediately
-      callback?.();
-      setTimeout(() => {
-        if (curtainRef.current) {
-          gsap.set(curtainRef.current, { yPercent: 100 });
-        }
-      }, 50);
-      return;
+    const pageContent =
+      document.querySelector<HTMLElement>("main .page-content");
+    const navbarInner = document.querySelector<HTMLElement>(
+      ".navbar-transition-inner",
+    );
+
+    if (pageContent) {
+      gsap.set(pageContent, { clearProps: "transform" });
     }
 
-    const mainContent = document.querySelector("main");
-    const navbarInner = document.querySelector(".navbar-transition-inner");
-    const pageContent = mainContent?.querySelector<HTMLElement>(".page-content");
+    if (navbarInner) {
+      gsap.set(navbarInner, {
+        y: 0,
+        opacity: 1,
+        clearProps: "y,opacity,transform",
+      });
+    }
 
-    // Create outgoing timeline
-    const outgoingTl = gsap.timeline({
+    gsap.timeline({
       onComplete: () => {
-        // Scroll to top while curtain is covering
-        window.scrollTo({ top: 0, behavior: "instant" });
-
-        // Reset page content position.
-        if (pageContent) {
-          gsap.set(pageContent, { clearProps: "transform" });
-        }
-
-        // Reset navbar inner to normal state
-        if (navbarInner) {
-          gsap.set(navbarInner, { y: 0, opacity: 1, clearProps: "y,opacity,transform" });
-        }
-
-        // Execute callback (for animation reset)
-        callback?.();
-
-        // Create incoming timeline (curtain lowers, animations play)
-        const incomingTl = gsap.timeline();
-
-        // Lower curtain to reveal page
-        incomingTl.to(curtainRef.current, {
-          yPercent: 100,
-          duration: 0.6,
-          ease: "power3.inOut",
-          delay: 0.1,
-        });
-
-        // Trigger navbar and hero animation reset via global events
-        window.dispatchEvent(new CustomEvent("resetNavbarAnimation"));
-        window.dispatchEvent(new CustomEvent("resetHeroAnimation"));
+        isTransitioningRef.current = false;
       },
+    }).to(curtain, {
+      yPercent: 100,
+      duration: 0.6,
+      ease: "power3.inOut",
+      delay: 0.1,
     });
 
-    // Outgoing: Subtle upward movement of current page content
-    if (pageContent) {
-      outgoingTl.to(
-        pageContent,
+    window.dispatchEvent(new CustomEvent("resetNavbarAnimation"));
+    window.dispatchEvent(new CustomEvent("resetHeroAnimation"));
+  }, []);
+
+  useEffect(() => {
+    if (pendingPathnameRef.current === pathname) {
+      revealPage();
+    }
+  }, [pathname, revealPage]);
+
+  const triggerTransition = useCallback(
+    (href: string, callback?: () => void) => {
+      const prefersReducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      const curtain = curtainRef.current;
+      if (!curtain || isTransitioningRef.current) return;
+
+      if (prefersReducedMotion) {
+        callback?.();
+        return;
+      }
+
+      isTransitioningRef.current = true;
+      const targetPathname = new URL(href, window.location.href).pathname;
+      const pageContent =
+        document.querySelector<HTMLElement>("main .page-content");
+      const navbarInner = document.querySelector<HTMLElement>(
+        ".navbar-transition-inner",
+      );
+
+      const outgoingTimeline = gsap.timeline({
+        onComplete: () => {
+          pendingPathnameRef.current =
+            targetPathname === pathname ? null : targetPathname;
+          callback?.();
+
+          if (targetPathname === pathname) {
+            revealPage();
+          }
+        },
+      });
+
+      if (pageContent) {
+        outgoingTimeline.to(
+          pageContent,
+          {
+            y: -20,
+            duration: 1.3,
+            ease: "power3.inOut",
+          },
+          0,
+        );
+      }
+
+      if (navbarInner) {
+        outgoingTimeline.to(
+          navbarInner,
+          {
+            y: -100,
+            opacity: 0,
+            duration: 0.6,
+            ease: "power3.in",
+          },
+          0.1,
+        );
+      }
+
+      outgoingTimeline.to(
+        curtain,
         {
-          y: -20,
+          yPercent: 0,
           duration: 1.3,
           ease: "power3.inOut",
         },
-        0
+        0,
       );
-    }
-
-    // Outgoing: Navbar inner exits upward (not the header itself)
-    if (navbarInner) {
-      outgoingTl.to(
-        navbarInner,
-        {
-          y: -100,
-          opacity: 0,
-          duration: 0.6,
-          ease: "power3.in",
-        },
-        0.1
-      );
-    }
-
-    // Outgoing: White curtain rises
-    outgoingTl.to(
-      curtainRef.current,
-      {
-        yPercent: 0,
-        duration: 1.3,
-        ease: "power3.inOut",
-      },
-      0
-    );
-  };
+    },
+    [pathname, revealPage],
+  );
 
   // Expose the trigger function globally
   useEffect(() => {
-    (window as Window & {
-      __triggerPageTransition?: (callback?: () => void) => void;
-    })
-      .__triggerPageTransition = triggerTransition;
+    window.__triggerPageTransition = triggerTransition;
     return () => {
-      delete (window as Window & {
-        __triggerPageTransition?: (callback?: () => void) => void;
-      })
-        .__triggerPageTransition;
+      delete window.__triggerPageTransition;
     };
-  }, []);
+  }, [triggerTransition]);
 
   return (
     <div
       ref={curtainRef}
-      className="fixed inset-0 bg-white pointer-events-none"
+      className="pointer-events-none fixed inset-0 bg-[#171715]"
       style={{ zIndex: 9999 }}
     />
   );

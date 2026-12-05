@@ -8,7 +8,7 @@ import gsap from "gsap";
 
 declare global {
   interface Window {
-    __triggerPageTransition?: (callback?: () => void) => void;
+    __triggerPageTransition?: (href: string, callback?: () => void) => void;
   }
 }
 
@@ -184,7 +184,7 @@ export function Header() {
   const navigateTo = (href: string) => {
     const triggerTransition = window.__triggerPageTransition;
     if (triggerTransition) {
-      triggerTransition(() => {
+      triggerTransition(href, () => {
         router.push(href);
       });
     } else {
