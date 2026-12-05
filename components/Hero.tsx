@@ -29,10 +29,7 @@ export function Hero() {
   const sceneRef = useRef<HTMLDivElement>(null);
   const sceneTitleRef = useRef<HTMLHeadingElement>(null);
   const introRef = useRef<HTMLDivElement>(null);
-  const cursorRef = useRef<HTMLDivElement>(null);
   const orbitTweenRef = useRef<gsap.core.Tween | null>(null);
-  const cursorXToRef = useRef<ReturnType<typeof gsap.quickTo> | null>(null);
-  const cursorYToRef = useRef<ReturnType<typeof gsap.quickTo> | null>(null);
   const rotateXToRef = useRef<ReturnType<typeof gsap.quickTo> | null>(null);
   const rotateYToRef = useRef<ReturnType<typeof gsap.quickTo> | null>(null);
 
@@ -134,17 +131,6 @@ export function Hero() {
         onUpdate: updateOrbit,
       });
 
-      if (cursorRef.current) {
-        cursorXToRef.current = gsap.quickTo(cursorRef.current, "x", {
-          duration: 0.32,
-          ease: "power3.out",
-        });
-        cursorYToRef.current = gsap.quickTo(cursorRef.current, "y", {
-          duration: 0.32,
-          ease: "power3.out",
-        });
-      }
-
       rotateXToRef.current = gsap.quickTo(scene, "rotationX", {
         duration: 0.8,
         ease: "power3.out",
@@ -202,8 +188,6 @@ export function Hero() {
       return () => {
         window.removeEventListener("resize", handleResize);
         orbitTweenRef.current = null;
-        cursorXToRef.current = null;
-        cursorYToRef.current = null;
         rotateXToRef.current = null;
         rotateYToRef.current = null;
       };
@@ -222,8 +206,6 @@ export function Hero() {
     const bounds = stageRef.current?.getBoundingClientRect();
     if (!bounds) return;
 
-    cursorXToRef.current?.(event.clientX);
-    cursorYToRef.current?.(event.clientY);
     rotateYToRef.current?.(
       ((event.clientX - bounds.left) / bounds.width - 0.5) * 5,
     );
@@ -232,30 +214,10 @@ export function Hero() {
     );
   };
 
-  const handlePointerEnter = () => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    if (cursorRef.current) {
-      gsap.to(cursorRef.current, {
-        autoAlpha: 1,
-        duration: 0.2,
-        overwrite: "auto",
-      });
-    }
-  };
-
   const handlePointerLeave = () => {
     orbitTweenRef.current?.timeScale(1);
     rotateXToRef.current?.(0);
     rotateYToRef.current?.(0);
-    if (cursorRef.current) {
-      gsap.to(cursorRef.current, {
-        autoAlpha: 0,
-        scale: 1,
-        duration: 0.2,
-        overwrite: "auto",
-      });
-    }
   };
 
   const handleCardEnter = (card: HTMLButtonElement) => {
@@ -263,13 +225,6 @@ export function Hero() {
 
     orbitTweenRef.current?.timeScale(0.14);
     gsap.to(card, { scale: 1.1, duration: 0.45, ease: "power3.out" });
-    if (cursorRef.current) {
-      gsap.to(cursorRef.current, {
-        scale: 1.45,
-        duration: 0.25,
-        overwrite: "auto",
-      });
-    }
   };
 
   const handleCardLeave = (card: HTMLButtonElement) => {
@@ -277,13 +232,6 @@ export function Hero() {
 
     orbitTweenRef.current?.timeScale(1);
     gsap.to(card, { scale: 1, duration: 0.45, ease: "power3.out" });
-    if (cursorRef.current) {
-      gsap.to(cursorRef.current, {
-        scale: 1,
-        duration: 0.25,
-        overwrite: "auto",
-      });
-    }
   };
 
   const handleCardClick = (card: HTMLButtonElement) => {
@@ -310,7 +258,6 @@ export function Hero() {
     >
       <div
         ref={stageRef}
-        onPointerEnter={handlePointerEnter}
         onPointerMove={handlePointerMove}
         onPointerLeave={handlePointerLeave}
         className="sticky top-0 h-[100svh] overflow-hidden bg-white [perspective:1400px]"
@@ -404,13 +351,6 @@ export function Hero() {
           </div>
         </div>
 
-        <div
-          ref={cursorRef}
-          aria-hidden="true"
-          className="pointer-events-none fixed left-0 top-0 z-[70] hidden h-10 w-10 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#252421]/75 opacity-0 md:block"
-        >
-          <span className="absolute left-1/2 top-1/2 h-1 w-1 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#252421]" />
-        </div>
       </div>
     </section>
   );

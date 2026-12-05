@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { Header } from "@/components/Header";
+import { CursorButterfly } from "@/components/CursorButterfly";
 import { PageTransition } from "@/components/PageTransition";
 import "./globals.css";
 
@@ -33,6 +34,7 @@ export default function RootLayout({
       <body className="bg-background text-foreground antialiased font-sans">
         <PageTransition />
         <Header />
+        <CursorButterfly />
         {children}
       </body>
     </html>

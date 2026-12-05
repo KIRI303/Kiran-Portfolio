@@ -1,8 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/dist/ScrollTrigger";
 import { projects, type Project } from "../data/projects";
+
+gsap.registerPlugin(ScrollTrigger);
 
 const projectAccents = ["#b6a0ff", "#d0ff81", "#ffb88d"];
 const projectGradients = [
@@ -137,6 +141,499 @@ function ProjectArtwork({
   );
 }
 
+const blossomPositions = [
+  { x: 95, y: 470, scale: 1.1 },
+  { x: 225, y: 348, scale: 0.9 },
+  { x: 360, y: 355, scale: 1.15 },
+  { x: 505, y: 285, scale: 1 },
+  { x: 650, y: 300, scale: 1.2 },
+  { x: 795, y: 250, scale: 0.9 },
+  { x: 940, y: 235, scale: 1.1 },
+  { x: 1085, y: 220, scale: 1.2 },
+  { x: 1235, y: 285, scale: 1 },
+  { x: 1395, y: 235, scale: 1.1 },
+  { x: 275, y: 515, scale: 0.85 },
+  { x: 615, y: 410, scale: 0.9 },
+  { x: 1005, y: 385, scale: 0.95 },
+  { x: 1320, y: 370, scale: 0.9 },
+];
+
+const fallingPetals = [
+  { left: "12%", drift: -95, duration: 8.5, delay: 0.4, rotation: 320 },
+  { left: "21%", drift: 75, duration: 10, delay: 2.2, rotation: 250 },
+  { left: "30%", drift: -120, duration: 9.2, delay: 1.1, rotation: 390 },
+  { left: "39%", drift: 88, duration: 11, delay: 3.8, rotation: 300 },
+  { left: "48%", drift: -70, duration: 8.8, delay: 0.8, rotation: 420 },
+  { left: "57%", drift: 125, duration: 10.5, delay: 2.9, rotation: 280 },
+  { left: "66%", drift: -90, duration: 9.5, delay: 1.8, rotation: 350 },
+  { left: "75%", drift: 80, duration: 11.5, delay: 4.4, rotation: 260 },
+  { left: "84%", drift: -110, duration: 8.2, delay: 0.2, rotation: 400 },
+  { left: "93%", drift: 65, duration: 10.8, delay: 3.2, rotation: 310 },
+  { left: "16%", drift: 115, duration: 11.2, delay: 5.1, rotation: 290 },
+  { left: "34%", drift: -80, duration: 9.8, delay: 4.8, rotation: 370 },
+  { left: "53%", drift: 100, duration: 8.7, delay: 5.7, rotation: 330 },
+  { left: "72%", drift: -75, duration: 10.2, delay: 6.1, rotation: 410 },
+  { left: "89%", drift: 110, duration: 9.1, delay: 6.8, rotation: 270 },
+];
+
+function ProjectTreeExperience() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const worldRef = useRef<HTMLDivElement>(null);
+  const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const blossomRefs = useRef<(SVGGElement | null)[]>([]);
+  const petalRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const petalTimelinesRef = useRef<(gsap.core.Timeline | null)[]>([]);
+  const draggedPetalRef = useRef<{
+    index: number;
+    pointerId: number;
+    lastX: number;
+    lastY: number;
+  } | null>(null);
+
+  useGSAP(
+    () => {
+      const section = sectionRef.current;
+      const stage = stageRef.current;
+      const world = worldRef.current;
+      if (!section || !stage || !world) return;
+
+      const cards = cardRefs.current.filter(
+        (card): card is HTMLDivElement => card !== null,
+      );
+      const blossoms = blossomRefs.current.filter(
+        (blossom): blossom is SVGGElement => blossom !== null,
+      );
+      const petals = petalRefs.current.filter(
+        (petal): petal is HTMLSpanElement => petal !== null,
+      );
+      const { width, height } = stage.getBoundingClientRect();
+
+      gsap.set(cards, {
+        xPercent: -50,
+        yPercent: -50,
+        x: 0,
+        y: height * 0.78,
+        scale: 0.92,
+        autoAlpha: 0,
+        transformOrigin: "50% 50%",
+      });
+      gsap.set(blossoms, { autoAlpha: 0.55 });
+
+      const scrollTimeline = gsap.timeline({
+        scrollTrigger: {
+          trigger: section,
+          start: "top top",
+          end: "bottom bottom",
+          scrub: 1.1,
+          invalidateOnRefresh: true,
+        },
+      });
+
+      scrollTimeline
+        .fromTo(
+          world,
+          { rotateX: 9, rotateY: -10, scale: 0.9 },
+          {
+            rotateX: 0,
+            rotateY: 7,
+            scale: 1.04,
+            duration: 2.7,
+            ease: "none",
+          },
+          0,
+        )
+        .to(
+          blossoms,
+          {
+            autoAlpha: 1,
+            duration: 1.1,
+            stagger: 0.04,
+            ease: "none",
+          },
+          1.15,
+        );
+
+      const paths = [
+        [
+          { x: -0.25, y: 0.54, rotation: -12, scale: 0.9 },
+          { x: -0.1, y: 0.32, rotation: 8, scale: 0.72 },
+          { x: -0.32, y: 0.11, rotation: -7, scale: 0.46 },
+          { x: -0.31, y: -0.1, rotation: 4, scale: 0.08 },
+        ],
+        [
+          { x: 0, y: 0.58, rotation: 10, scale: 0.9 },
+          { x: 0.18, y: 0.36, rotation: -8, scale: 0.7 },
+          { x: -0.1, y: 0.14, rotation: 7, scale: 0.46 },
+          { x: 0, y: -0.1, rotation: -4, scale: 0.08 },
+        ],
+        [
+          { x: 0.25, y: 0.54, rotation: 12, scale: 0.9 },
+          { x: 0.08, y: 0.32, rotation: -10, scale: 0.7 },
+          { x: 0.31, y: 0.11, rotation: 8, scale: 0.46 },
+          { x: 0.31, y: -0.1, rotation: -5, scale: 0.08 },
+        ],
+      ];
+
+      cards.forEach((card, index) => {
+        const path = paths[index % paths.length];
+        const start = 0.12;
+        const pointAt = (point: (typeof path)[number]) => ({
+          x: width * point.x,
+          y: height * point.y,
+          rotationZ: point.rotation,
+          scale: point.scale,
+        });
+
+        scrollTimeline.fromTo(
+          card,
+          {
+            x: 0,
+            y: height * 0.78,
+            scale: 0.92,
+            rotationZ: 0,
+            autoAlpha: 0,
+          },
+          {
+            ...pointAt(path[0]),
+            autoAlpha: 1,
+            duration: 0.24,
+            ease: "none",
+          },
+          start,
+        );
+        scrollTimeline.to(
+          card,
+          { ...pointAt(path[1]), duration: 0.24, ease: "none" },
+          start + 0.24,
+        );
+        scrollTimeline.to(
+          card,
+          { ...pointAt(path[2]), duration: 0.24, ease: "none" },
+          start + 0.48,
+        );
+        scrollTimeline.to(
+          card,
+          {
+            ...pointAt(path[3]),
+            autoAlpha: 0,
+            duration: 0.24,
+            ease: "none",
+          },
+          start + 0.72,
+        );
+      });
+
+      petalTimelinesRef.current = petals.map((petal, index) => {
+        const fall = fallingPetals[index];
+        return gsap
+          .timeline({
+            repeat: -1,
+            delay: fall.delay,
+            defaults: { ease: "none" },
+          })
+          .set(petal, { y: -80, x: 0, rotation: 0, autoAlpha: 0 })
+          .to(
+            petal,
+            {
+              y: height + 100,
+              x: fall.drift,
+              rotation: fall.rotation,
+              duration: fall.duration,
+            },
+            0,
+          )
+          .fromTo(
+            petal,
+            { autoAlpha: 0 },
+            { autoAlpha: 0.8, duration: 1 },
+            0,
+          )
+          .to(
+            petal,
+            { autoAlpha: 0, duration: 1 },
+            fall.duration - 1,
+          );
+      });
+
+      const handleResize = () => ScrollTrigger.refresh();
+      window.addEventListener("resize", handleResize);
+      return () => {
+        window.removeEventListener("resize", handleResize);
+        petalTimelinesRef.current = [];
+      };
+    },
+    { scope: sectionRef },
+  );
+
+  const handlePetalPointerDown = (
+    event: React.PointerEvent<HTMLSpanElement>,
+    index: number,
+  ) => {
+    if (event.button !== 0 || !event.isPrimary) return;
+
+    event.preventDefault();
+    petalTimelinesRef.current[index]?.pause();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    draggedPetalRef.current = {
+      index,
+      pointerId: event.pointerId,
+      lastX: event.clientX,
+      lastY: event.clientY,
+    };
+  };
+
+  const handlePetalPointerMove = (
+    event: React.PointerEvent<HTMLSpanElement>,
+    index: number,
+  ) => {
+    const drag = draggedPetalRef.current;
+    if (!drag || drag.index !== index || drag.pointerId !== event.pointerId) {
+      return;
+    }
+
+    const x = Number(gsap.getProperty(event.currentTarget, "x"));
+    const y = Number(gsap.getProperty(event.currentTarget, "y"));
+    gsap.set(event.currentTarget, {
+      x: x + event.clientX - drag.lastX,
+      y: y + event.clientY - drag.lastY,
+    });
+    drag.lastX = event.clientX;
+    drag.lastY = event.clientY;
+  };
+
+  const handlePetalPointerUp = (
+    event: React.PointerEvent<HTMLSpanElement>,
+    index: number,
+  ) => {
+    const drag = draggedPetalRef.current;
+    if (!drag || drag.index !== index || drag.pointerId !== event.pointerId) {
+      return;
+    }
+
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+    petalTimelinesRef.current[index]?.kill();
+    petalTimelinesRef.current[index] = null;
+    draggedPetalRef.current = null;
+  };
+
+  const handlePetalKeyDown = (
+    event: React.KeyboardEvent<HTMLSpanElement>,
+    index: number,
+  ) => {
+    const directions: Record<string, { x: number; y: number }> = {
+      ArrowDown: { x: 0, y: 16 },
+      ArrowLeft: { x: -16, y: 0 },
+      ArrowRight: { x: 16, y: 0 },
+      ArrowUp: { x: 0, y: -16 },
+    };
+    const direction = directions[event.key];
+    if (!direction) return;
+
+    event.preventDefault();
+    petalTimelinesRef.current[index]?.kill();
+    petalTimelinesRef.current[index] = null;
+    const x = Number(gsap.getProperty(event.currentTarget, "x"));
+    const y = Number(gsap.getProperty(event.currentTarget, "y"));
+    gsap.set(event.currentTarget, {
+      x: x + direction.x,
+      y: y + direction.y,
+    });
+  };
+
+  return (
+    <section
+      ref={sectionRef}
+      className="relative h-[360svh] overflow-clip bg-[#090811] text-[#f4f1ff]"
+      aria-label="Scroll through project tree"
+    >
+      <div
+        ref={stageRef}
+        className="sticky top-0 h-[100svh] overflow-hidden bg-[#090811] [perspective:1400px]"
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-20"
+          style={{
+            backgroundImage:
+              "linear-gradient(rgba(255,255,255,.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.1) 1px, transparent 1px)",
+            backgroundSize: "72px 72px",
+          }}
+        />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_42%,rgba(150,90,132,0.2),transparent_58%)]" />
+
+        <div
+          ref={worldRef}
+          className="absolute inset-0 z-10"
+          style={{ transformStyle: "preserve-3d" }}
+        >
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 1800 900"
+            className="absolute -left-[10vw] top-[-7vh] h-[55vh] w-auto max-w-none sm:left-[-8vw] sm:top-[-8vh] sm:h-[90vh]"
+          >
+            <defs>
+              <linearGradient id="sakura-bark" x1="0" x2="0.9" y1="0" y2="1">
+                <stop offset="0" stopColor="#332126" />
+                <stop offset="0.28" stopColor="#9b6e59" />
+                <stop offset="0.52" stopColor="#5d3c32" />
+                <stop offset="0.77" stopColor="#c08d6b" />
+                <stop offset="1" stopColor="#38252a" />
+              </linearGradient>
+              <linearGradient id="sakura-bark-shadow" x1="0" x2="1" y1="0" y2="1">
+                <stop offset="0" stopColor="#20181e" />
+                <stop offset=".5" stopColor="#69463b" />
+                <stop offset="1" stopColor="#2b2026" />
+              </linearGradient>
+              <radialGradient id="sakura-petal">
+                <stop offset="0" stopColor="#fff4e8" />
+                <stop offset=".58" stopColor="#ffc9d9" />
+                <stop offset="1" stopColor="#de779f" />
+              </radialGradient>
+            </defs>
+            <g
+              fill="none"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path
+                d="M-120 650C110 640 205 300 455 306c220 5 320-113 520-103 220 11 333 184 575 22 107-71 205-95 370-119"
+                stroke="url(#sakura-bark-shadow)"
+                strokeWidth="92"
+              />
+              <path
+                d="M-120 650C110 640 205 300 455 306c220 5 320-113 520-103 220 11 333 184 575 22 107-71 205-95 370-119"
+                stroke="url(#sakura-bark)"
+                strokeWidth="68"
+              />
+              <path d="M88 604c100-118 112-247 122-366" stroke="url(#sakura-bark-shadow)" strokeWidth="34" />
+              <path d="M220 438c-49-91-109-125-174-155" stroke="url(#sakura-bark)" strokeWidth="19" />
+              <path d="M286 358c82-75 107-157 106-248" stroke="url(#sakura-bark-shadow)" strokeWidth="25" />
+              <path d="M392 316c-27-87-23-150 6-223" stroke="url(#sakura-bark)" strokeWidth="17" />
+              <path d="M594 274c83-64 111-133 112-221" stroke="url(#sakura-bark-shadow)" strokeWidth="24" />
+              <path d="M738 224c-36-85-32-137-6-199" stroke="url(#sakura-bark)" strokeWidth="16" />
+              <path d="M866 205c71-73 91-120 93-194" stroke="url(#sakura-bark-shadow)" strokeWidth="21" />
+              <path d="M1041 226c80-54 108-119 114-193" stroke="url(#sakura-bark)" strokeWidth="18" />
+              <path d="M1200 252c70-67 130-84 219-85" stroke="url(#sakura-bark-shadow)" strokeWidth="20" />
+              <path d="M1410 189c65-72 105-86 181-87" stroke="url(#sakura-bark)" strokeWidth="17" />
+              <path d="M160 568c111-117 124-248 131-336M455 306c-48-97-45-148-25-221M975 203c-49-81-49-132-24-193M1310 206c70-63 121-83 201-83" stroke="#e4b38c" strokeOpacity=".42" strokeWidth="5" />
+            </g>
+            <g fill="#9ca875">
+              <path d="M198 322c-54-43-70-97-56-139 48 14 82 66 56 139Z" />
+              <path d="M377 118c-48-45-54-96-31-132 41 22 65 69 31 132Z" />
+              <path d="M693 99c-49-42-59-89-39-127 43 18 70 61 39 127Z" />
+              <path d="M947 92c-46-43-51-91-25-126 39 22 62 67 25 126Z" />
+              <path d="M1154 83c-43-43-44-88-16-120 36 23 55 65 16 120Z" />
+              <path d="M1515 129c-34-49-29-93 5-117 29 29 40 73-5 117Z" />
+            </g>
+            <g fill="none" stroke="#d8a17d" strokeLinecap="round" strokeOpacity=".45">
+              <path d="M54 613c120-38 159-153 181-255" strokeWidth="3" />
+              <path d="M269 383c22-66 35-133 26-204" strokeWidth="3" />
+              <path d="M478 300c56-18 99-50 128-102" strokeWidth="3" />
+              <path d="M773 212c52-23 96-61 121-110" strokeWidth="3" />
+              <path d="M1072 219c56-18 94-51 119-103" strokeWidth="3" />
+              <path d="M1320 205c59-33 99-38 151-35" strokeWidth="3" />
+            </g>
+            <g fill="url(#sakura-petal)">
+              {blossomPositions.map((blossom, index) => (
+                <g
+                  key={index}
+                  ref={(element) => {
+                    blossomRefs.current[index] = element;
+                  }}
+                  className="tree-blossom"
+                  transform={`translate(${blossom.x} ${blossom.y}) scale(${blossom.scale})`}
+                >
+                  <ellipse cx="0" cy="-21" rx="22" ry="34" transform="rotate(-8)" />
+                  <ellipse cx="20" cy="-6" rx="22" ry="34" transform="rotate(62 20 -6)" />
+                  <ellipse cx="12" cy="18" rx="22" ry="34" transform="rotate(134 12 18)" />
+                  <ellipse cx="-12" cy="18" rx="22" ry="34" transform="rotate(208 -12 18)" />
+                  <ellipse cx="-20" cy="-6" rx="22" ry="34" transform="rotate(286 -20 -6)" />
+                  <circle cx="0" cy="0" r="10" fill="#ffe7a7" />
+                  <circle cx="-4" cy="-3" r="2" fill="#b46b52" />
+                  <circle cx="5" cy="-4" r="2" fill="#b46b52" />
+                  <circle cx="0" cy="6" r="2" fill="#b46b52" />
+                </g>
+              ))}
+            </g>
+          </svg>
+
+          <div
+            className="absolute left-1/2 top-1/2 z-20 h-0 w-0"
+            style={{ transformStyle: "preserve-3d" }}
+          >
+            {projects.map((project, index) => (
+              <div
+                key={project.title}
+                ref={(element) => {
+                  cardRefs.current[index] = element;
+                }}
+                className="tree-project-card absolute left-1/2 top-1/2 w-[min(64vw,320px)] border border-white/25 bg-[#111019] p-1.5 shadow-[0_20px_70px_rgba(0,0,0,0.55)] sm:w-[min(42vw,360px)] sm:p-2"
+                style={{ transformStyle: "preserve-3d" }}
+              >
+                <ProjectArtwork project={project} index={index} />
+                <p className="px-2 py-2 font-mono text-[8px] uppercase tracking-[0.16em] text-white/65 sm:text-[9px]">
+                  {String(index + 1).padStart(2, "0")} / {project.title}
+                </p>
+              </div>
+            ))}
+          </div>
+
+        </div>
+
+        {fallingPetals.map((petal, index) => (
+          <span
+            key={index}
+            className="absolute top-0 z-30"
+            style={{ left: petal.left }}
+          >
+            <span
+              ref={(element) => {
+                petalRefs.current[index] = element;
+              }}
+              role="button"
+              tabIndex={0}
+              aria-label="Drag falling blossom petal"
+              onPointerDown={(event) => handlePetalPointerDown(event, index)}
+              onPointerMove={(event) => handlePetalPointerMove(event, index)}
+              onPointerUp={(event) => handlePetalPointerUp(event, index)}
+              onPointerCancel={(event) => handlePetalPointerUp(event, index)}
+              onKeyDown={(event) => handlePetalKeyDown(event, index)}
+              className="block h-5 w-7 touch-none cursor-grab active:cursor-grabbing"
+            >
+              <svg viewBox="0 0 32 22" className="h-full w-full">
+                <path
+                  d="M2 13C9 1 22 1 30 9 23 21 10 23 2 13Z"
+                  fill={index % 2 === 0 ? "#f5b2ca" : "#df8fb0"}
+                />
+                <path
+                  d="M3 13c8 1 15 0 24-4"
+                  fill="none"
+                  stroke="#ffe0eb"
+                  strokeOpacity=".65"
+                  strokeWidth="1"
+                />
+              </svg>
+            </span>
+          </span>
+        ))}
+
+        <div className="pointer-events-none absolute inset-x-6 top-8 z-40 flex items-start justify-between gap-6 font-mono text-[9px] uppercase tracking-[0.2em] text-white/55 sm:inset-x-10 sm:top-10 sm:text-[10px]">
+          <span>01 / Projects in bloom</span>
+          <span className="text-right">Scroll to grow the work</span>
+        </div>
+
+        <div className="pointer-events-none absolute bottom-8 left-6 z-40 max-w-[15rem] font-mono text-[9px] uppercase tracking-[0.16em] text-white/45 sm:bottom-10 sm:left-10">
+          <span>Three projects / One evolving branch</span>
+        </div>
+
+      </div>
+    </section>
+  );
+}
+
 export function Work() {
   const [activeService, setActiveService] = useState("All projects");
   const projectGridRef = useRef<HTMLDivElement>(null);
@@ -215,6 +712,8 @@ export function Work() {
   };
 
   return (
+    <>
+    <ProjectTreeExperience />
     <section
       id="projects"
       className="min-h-screen bg-[#f2efe7] pb-20 pt-28 text-[#252421] selection:bg-neutral-900 selection:text-white"
@@ -338,5 +837,6 @@ export function Work() {
         </div>
       </div>
     </section>
+    </>
   );
 }
