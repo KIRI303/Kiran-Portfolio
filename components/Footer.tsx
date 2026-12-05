@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { TextReveal } from "./ui/TextReveal";
 
 export function Footer() {
   const [copiedEmail, setCopiedEmail] = useState(false);
@@ -23,65 +22,67 @@ export function Footer() {
   };
 
   return (
-    <footer id="contact" className="py-24 border-t border-gray-200 bg-neutral-50/50">
-      <div className="max-w-6xl mx-auto px-6">
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-8 mb-20">
-          <div>
-            <TextReveal as="h2" className="text-4xl md:text-5xl font-medium tracking-tight mb-4">
-              <span className="block overflow-hidden"><span className="reveal-line-inner block">Let&apos;s build something together.</span></span>
-            </TextReveal>
-            <p className="text-muted text-lg">
-              <TextReveal as="span">
-                <span className="overflow-hidden inline-block"><span className="reveal-line-inner inline-block">Ready to start? Get in touch directly.</span></span>
-              </TextReveal>
-            </p>
-          </div>
-
-          <div className="flex flex-wrap gap-4">
-            <button
-              onClick={() => copyToClipboard(email, "email")}
-              className="px-6 py-3 border border-neutral-300 rounded-full text-sm font-medium hover:bg-neutral-900 hover:text-white hover:border-neutral-900 transition-all duration-200"
-            >
-              {copiedEmail ? "Copied Email!" : email}
-            </button>
-
-            <button
-              onClick={() => copyToClipboard(phone, "phone")}
-              className="px-6 py-3 border border-neutral-300 rounded-full text-sm font-medium hover:bg-neutral-900 hover:text-white hover:border-neutral-900 transition-all duration-200"
-            >
-              {copiedPhone ? "Copied Phone!" : phone}
-            </button>
-          </div>
+    <footer
+      id="contact"
+      className="min-h-[100svh] overflow-hidden bg-[#171715] text-[#f2efe7]"
+    >
+      <div className="mx-auto flex min-h-[100svh] w-full flex-col px-6 py-7 sm:px-8 sm:py-9 lg:px-10">
+        <div className="flex items-start justify-between text-sm font-medium">
+          <nav aria-label="Footer navigation" className="flex flex-wrap gap-x-8 gap-y-3">
+            <Link href="/projects" className="transition-colors hover:text-white/60">Projects</Link>
+            <Link href="/about" className="transition-colors hover:text-white/60">About</Link>
+            <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-white/60">LinkedIn</a>
+            <a href="https://github.com" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-white/60">GitHub</a>
+          </nav>
+          <a
+            href="#top"
+            aria-label="Back to top"
+            className="-mt-2 ml-6 text-3xl leading-none transition-transform hover:-translate-y-1"
+          >
+            ↑
+          </a>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-8 pt-12 border-t border-gray-200 text-sm">
-          <div>
-            <p className="font-semibold uppercase tracking-wider text-xs text-muted mb-4">Navigation</p>
-            <ul className="space-y-2">
-              <li><Link href="/projects" className="hover:text-muted transition-colors">Projects</Link></li>
-              <li><Link href="/about" className="hover:text-muted transition-colors">About</Link></li>
-              <li><Link href="/#contact" className="hover:text-muted transition-colors">Contact</Link></li>
-            </ul>
+        <div className="min-h-[24vh] flex-1" aria-hidden="true" />
+
+        <div className="grid items-end gap-8 md:grid-cols-[minmax(0,1fr)_auto] md:gap-10">
+          <div className="max-w-xl">
+            <p className="mb-5 text-xs text-white/45">
+              <Link href="/projects" className="mr-6 transition-colors hover:text-white">Selected work</Link>
+              <Link href="/about" className="transition-colors hover:text-white">About me</Link>
+            </p>
+            <p className="max-w-lg text-sm leading-relaxed text-white/75 sm:text-base">
+              Thank you for exploring my work. If you have any questions, ideas,
+              or projects in mind, don&apos;t hesitate to get in touch. I&apos;d love
+              to bring your vision to life.
+            </p>
+            <button
+              onClick={() => copyToClipboard(phone, "phone")}
+              className="mt-4 text-sm text-white/55 underline decoration-white/25 underline-offset-4 transition-colors hover:text-white"
+            >
+              {copiedPhone ? "Copied phone!" : phone}
+            </button>
           </div>
 
-          <div>
-            <p className="font-semibold uppercase tracking-wider text-xs text-muted mb-4">Social</p>
-            <ul className="space-y-2">
-              <li><a href="https://github.com" target="_blank" rel="noopener noreferrer" className="hover:text-muted transition-colors">GitHub</a></li>
-              <li><a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" className="hover:text-muted transition-colors">LinkedIn</a></li>
-              <li><a href="https://twitter.com" target="_blank" rel="noopener noreferrer" className="hover:text-muted transition-colors">Twitter</a></li>
-            </ul>
-          </div>
+          <button
+            onClick={() => copyToClipboard(email, "email")}
+            aria-label="Copy email address"
+            className="break-all text-left text-[clamp(1.6rem,5vw,5rem)] font-medium leading-none tracking-[-0.055em] transition-colors hover:text-white/65 md:text-right"
+          >
+            {copiedEmail ? "Copied email!" : email}
+          </button>
+        </div>
 
-          <div className="col-span-2 flex flex-col justify-between items-start md:items-end">
-            <p className="font-mono text-xs uppercase tracking-widest text-muted">
-              <TextReveal as="span">
-                <span className="overflow-hidden inline-block"><span className="reveal-line-inner inline-block">PIXELS ARE SMALL // DETAILS ARE NOT</span></span>
-              </TextReveal>
-            </p>
-            <p className="text-xs text-muted mt-4">
-              © {new Date().getFullYear()} Kiran. All rights reserved.
-            </p>
+        <div className="mt-7 overflow-hidden border-t border-white/15 pt-5">
+          <p
+            aria-hidden="true"
+            className="-ml-[0.055em] whitespace-nowrap text-[clamp(7rem,27vw,30rem)] font-semibold leading-[0.72] tracking-[-0.075em]"
+          >
+            KIRAN
+          </p>
+          <div className="mt-5 flex flex-wrap justify-between gap-3 text-xs text-white/45">
+            <span>PIXELS ARE SMALL // DETAILS ARE NOT</span>
+            <span>© {new Date().getFullYear()} Kiran. All rights reserved.</span>
           </div>
         </div>
       </div>

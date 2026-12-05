@@ -232,7 +232,7 @@ export function Header() {
         className="fixed top-0 z-50 w-full bg-white/80 py-6 backdrop-blur-md"
       >
         <div className="navbar-transition-inner">
-          <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 text-sm font-medium">
+          <nav className="mx-auto flex w-full items-center justify-between px-6 text-sm font-medium sm:px-8 lg:px-10">
             <div className="overflow-hidden">
               <Link
                 href="/"
