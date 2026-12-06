@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef } from "react";
 import gsap from "gsap";
 import Image from "next/image";
+import { RevealText } from "./ui/TextReveal";
 
 export interface HoverImageItem {
   title: string;
@@ -477,7 +478,9 @@ export function HoverImageChanger({
               fontFamily: "inherit",
             }}
           >
-            <span className="min-w-0">{item.title}</span>
+            <RevealText as="span" className="block min-w-0">
+              {item.title}
+            </RevealText>
             {showButton && (
               <span
                 aria-hidden="true"
@@ -489,7 +492,9 @@ export function HoverImageChanger({
                   letterSpacing: 0,
                 }}
               >
-                {buttonText}
+                <RevealText as="span" className="inline-block">
+                  {buttonText}
+                </RevealText>
               </span>
             )}
           </button>

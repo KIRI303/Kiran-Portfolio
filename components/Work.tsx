@@ -1,6 +1,7 @@
 "use client";
 
 import { HoverImageChanger, type HoverImageItem } from "./HoverImageChanger";
+import { RevealText, TextReveal } from "./ui/TextReveal";
 import { projects } from "../data/projects";
 
 const projectItems: HoverImageItem[] = projects.map((project, index) => ({
@@ -19,19 +20,34 @@ export function Work() {
         <header className="mb-12 grid gap-8 border-b border-black/15 pb-10 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
           <div>
             <div className="mb-8 flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.2em] text-neutral-500 sm:text-[10px]">
-              <span>Selected projects / 2026</span>
-              <span>{String(projects.length).padStart(2, "0")} case studies</span>
+              <RevealText as="span" className="inline-block">
+                Selected projects / 2026
+              </RevealText>
+              <RevealText as="span" className="inline-block">
+                {String(projects.length).padStart(2, "0")} case studies
+              </RevealText>
             </div>
-            <h1 className="text-[clamp(4.5rem,10vw,11rem)] font-semibold leading-[0.76] tracking-[-0.085em]">
-              SELECTED
-              <br />
-              WORK<span className="text-[#b6a0ff]">.</span>
-            </h1>
+            <TextReveal
+              as="h1"
+              className="text-[clamp(4.5rem,10vw,11rem)] font-semibold leading-[0.76] tracking-[-0.085em]"
+            >
+              <span className="block overflow-hidden">
+                <span className="reveal-line-inner block">SELECTED</span>
+              </span>
+              <span className="block overflow-hidden">
+                <span className="reveal-line-inner block">
+                  WORK<span className="text-[#b6a0ff]">.</span>
+                </span>
+              </span>
+            </TextReveal>
           </div>
-          <p className="max-w-sm text-sm leading-relaxed text-neutral-600 lg:justify-self-end lg:pb-2">
+          <RevealText
+            as="p"
+            className="max-w-sm text-sm leading-relaxed text-neutral-600 lg:justify-self-end lg:pb-2"
+          >
             A selection of digital products, interfaces, and systems shaped
             around thoughtful details and practical outcomes.
-          </p>
+          </RevealText>
         </header>
 
         <HoverImageChanger

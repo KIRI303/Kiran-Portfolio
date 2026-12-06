@@ -38,14 +38,16 @@ export function TextReveal({
       const prefersReducedMotion = window.matchMedia(
         "(prefers-reduced-motion: reduce)",
       ).matches;
-      if (prefersReducedMotion) return;
-
       if (!containerRef.current) return;
 
       const lines = containerRef.current.querySelectorAll(
         ".reveal-line-inner, .reveal-block-inner",
       );
-      if (!lines.length) return;
+      if (prefersReducedMotion || !lines.length) {
+        gsap.set(containerRef.current, { opacity: 1 });
+        gsap.set(lines, { clearProps: "transform,opacity" });
+        return;
+      }
 
       if (animateOnLoad) {
         // Hero behavior: runs immediately
@@ -92,6 +94,7 @@ export function TextReveal({
           },
         );
       }
+
     },
     { scope: containerRef },
   );
@@ -104,5 +107,20 @@ export function TextReveal({
     >
       {children}
     </Component>
+  );
+}
+
+export function RevealText({
+  children,
+  className = "",
+  as = "div",
+  ...props
+}: TextRevealProps) {
+  return (
+    <TextReveal as={as} className={className} {...props}>
+      <span className="block overflow-hidden">
+        <span className="reveal-line-inner block">{children}</span>
+      </span>
+    </TextReveal>
   );
 }

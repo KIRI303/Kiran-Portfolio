@@ -22,28 +22,13 @@ body {
   }
 }
 
-@keyframes butterfly-flap {
-  from {
-    transform: rotateY(8deg) scaleX(1);
-  }
-  to {
-    transform: rotateY(68deg) scaleX(0.58);
-  }
+html.premium-cursor-active,
+html.premium-cursor-active *:not(input):not(textarea):not([contenteditable="true"]) {
+  cursor: none !important;
 }
 
-.cursor-butterfly-wing {
-  transform-box: view-box;
-  transform-origin: 50px 40px;
-  transform-style: preserve-3d;
-  animation: butterfly-flap 180ms ease-in-out infinite alternate;
-}
-
-.cursor-butterfly-wing-right {
-  animation-direction: alternate-reverse;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .cursor-butterfly-wing {
-    animation: none;
+@media (hover: none), (pointer: coarse) {
+  .premium-cursor-layer {
+    display: none;
   }
 }
