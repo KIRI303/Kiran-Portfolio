@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ParticleText } from "./ParticleText";
 import { RevealText } from "./ui/TextReveal";
 
 export function Footer() {
@@ -98,14 +97,12 @@ export function Footer() {
         </div>
 
         <div className="mt-7 overflow-hidden border-t border-white/15 pt-5">
-          <ParticleText
-            text="KIRAN"
-            particleColor="#f2efe7"
-            particleDensity={3}
-            mouseRadius={100}
-            returnSpeed={0.05}
-            className="-ml-[0.055em] h-[clamp(5rem,19.44vw,21.6rem)] whitespace-nowrap text-[clamp(7rem,27vw,30rem)] font-semibold leading-[0.72] tracking-[-0.075em]"
-          />
+          <p
+            aria-hidden="true"
+            className="-ml-[0.055em] whitespace-nowrap text-[clamp(7rem,27vw,30rem)] font-semibold leading-[0.72] tracking-[-0.075em]"
+          >
+            KIRAN
+          </p>
           <div className="mt-5 flex flex-wrap justify-between gap-3 text-xs text-white/45">
             <RevealText as="span" className="inline-block">
               PIXELS ARE SMALL // DETAILS ARE NOT

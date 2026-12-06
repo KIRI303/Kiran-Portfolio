@@ -131,6 +131,11 @@ export function Hero() {
         onUpdate: updateOrbit,
       });
 
+      const intersectionObserver = new IntersectionObserver(([entry]) => {
+        orbitTweenRef.current?.paused(!entry.isIntersecting);
+      });
+      intersectionObserver.observe(section);
+
       rotateXToRef.current = gsap.quickTo(scene, "rotationX", {
         duration: 0.8,
         ease: "power3.out",
@@ -187,6 +192,7 @@ export function Hero() {
       window.addEventListener("resize", handleResize);
       return () => {
         window.removeEventListener("resize", handleResize);
+        intersectionObserver.disconnect();
         orbitTweenRef.current = null;
         rotateXToRef.current = null;
         rotateYToRef.current = null;
