@@ -6,7 +6,11 @@ import gsap from "gsap";
 
 declare global {
   interface Window {
-    __triggerPageTransition?: (href: string, callback?: () => void) => void;
+    __triggerPageTransition?: (
+      href: string,
+      callback?: () => void,
+      direction?: "vertical" | "horizontal",
+    ) => void;
   }
 }
 
@@ -14,12 +18,13 @@ export function PageTransition() {
   const curtainRef = useRef<HTMLDivElement>(null);
   const isTransitioningRef = useRef(false);
   const pendingPathnameRef = useRef<string | null>(null);
+  const curtainDirectionRef = useRef<"vertical" | "horizontal">("vertical");
   const pathname = usePathname();
 
   useEffect(() => {
     // Ensure curtain starts off-screen on mount
     if (curtainRef.current) {
-      gsap.set(curtainRef.current, { yPercent: 100 });
+      gsap.set(curtainRef.current, { xPercent: 0, yPercent: 100 });
     }
   }, []);
 
@@ -48,12 +53,19 @@ export function PageTransition() {
       });
     }
 
+    const revealDirection =
+      curtainDirectionRef.current === "horizontal"
+        ? { xPercent: 100 }
+        : { yPercent: 100 };
+
     gsap.timeline({
       onComplete: () => {
         isTransitioningRef.current = false;
+        curtainDirectionRef.current = "vertical";
+        gsap.set(curtain, { xPercent: 0, yPercent: 100 });
       },
     }).to(curtain, {
-      yPercent: 100,
+      ...revealDirection,
       duration: 0.6,
       ease: "power3.inOut",
       delay: 0.1,
@@ -70,7 +82,11 @@ export function PageTransition() {
   }, [pathname, revealPage]);
 
   const triggerTransition = useCallback(
-    (href: string, callback?: () => void) => {
+    (
+      href: string,
+      callback?: () => void,
+      direction: "vertical" | "horizontal" = "vertical",
+    ) => {
       const prefersReducedMotion = window.matchMedia(
         "(prefers-reduced-motion: reduce)",
       ).matches;
@@ -83,6 +99,13 @@ export function PageTransition() {
       }
 
       isTransitioningRef.current = true;
+      curtainDirectionRef.current = direction;
+      gsap.set(
+        curtain,
+        direction === "horizontal"
+          ? { xPercent: 100, yPercent: 0 }
+          : { xPercent: 0, yPercent: 100 },
+      );
       const targetPathname = new URL(href, window.location.href).pathname;
       const pageContent =
         document.querySelector<HTMLElement>("main .page-content");
@@ -130,7 +153,7 @@ export function PageTransition() {
       outgoingTimeline.to(
         curtain,
         {
-          yPercent: 0,
+          ...(direction === "horizontal" ? { xPercent: 0 } : { yPercent: 0 }),
           duration: 1.3,
           ease: "power3.inOut",
         },

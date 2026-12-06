@@ -4,23 +4,41 @@ import { useEffect, useRef } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/dist/ScrollTrigger";
+import {
+  siDocker,
+  siFastapi,
+  siGit,
+  siLinux,
+  siMongodb,
+  siPostgresql,
+  siPython,
+  siReact,
+  siRust,
+  siSupabase,
+} from "simple-icons";
 import { TextReveal } from "./ui/TextReveal";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const skills = [
-  { name: "TypeScript", mark: "TS" },
-  { name: "React", mark: "R" },
-  { name: "Next.js", mark: "N" },
-  { name: "Node.js", mark: "JS" },
-  { name: "Python", mark: "PY" },
-  { name: "Go", mark: "GO" },
-  { name: "Rust", mark: "RS" },
-  { name: "PostgreSQL", mark: "DB" },
-  { name: "Tailwind", mark: "TW" },
-  { name: "GSAP", mark: "GS" },
-  { name: "Figma", mark: "UI" },
-  { name: "Accessibility", mark: "A11Y" },
+type SkillCard = {
+  name: string;
+  icon: { path: string } | null;
+  color: string;
+  mark?: string;
+};
+
+const skills: SkillCard[] = [
+  { name: "Python", icon: siPython, color: "#3776ab" },
+  { name: "Rust", icon: siRust, color: "#dea584" },
+  { name: "RESTAPI", icon: null, color: "#e5e7eb", mark: "API" },
+  { name: "FASTAPI", icon: siFastapi, color: "#009688" },
+  { name: "MONGODB", icon: siMongodb, color: "#47a248" },
+  { name: "SUPABASE", icon: siSupabase, color: "#3ecf8e" },
+  { name: "POSTGRESQL", icon: siPostgresql, color: "#4169e1" },
+  { name: "REACT", icon: siReact, color: "#61dafb" },
+  { name: "GIT", icon: siGit, color: "#f05032" },
+  { name: "LINUX", icon: siLinux, color: "#fcc624" },
+  { name: "DOCKER", icon: siDocker, color: "#2496ed" },
 ];
 
 export function Hero() {
@@ -302,8 +320,23 @@ export function Hero() {
                   backfaceVisibility: "hidden",
                 }}
               >
-                <span className="text-2xl font-semibold tracking-tight sm:text-3xl">
-                  {skill.mark}
+                <span
+                  aria-hidden="true"
+                  className="flex h-9 w-9 items-center justify-center"
+                  style={{ color: skill.color }}
+                >
+                  {skill.icon ? (
+                    <svg
+                      viewBox="0 0 24 24"
+                      className="h-full w-full fill-current"
+                    >
+                      <path d={skill.icon.path} />
+                    </svg>
+                  ) : (
+                    <span className="text-xs font-bold tracking-tight">
+                      {skill.mark}
+                    </span>
+                  )}
                 </span>
                 <span className="text-[9px] uppercase tracking-[0.15em] text-white/65 sm:text-[11px]">
                   {skill.name}
@@ -322,22 +355,25 @@ export function Hero() {
               <TextReveal
                 animateOnLoad
                 as="h1"
-                className="mb-8 text-[clamp(3.5rem,7.3vw,9rem)] font-medium leading-[0.88] tracking-[-0.075em]"
+                className="mb-8 text-[clamp(1.7rem,7.3vw,9rem)] font-medium leading-[0.88] tracking-[-0.075em]"
                 delay={0.35}
               >
                 <span className="block overflow-hidden">
                   <span className="reveal-line-inner block">
-                    Hey, I&apos;m Kiran.
+                    Hey, I am Kiran.
                   </span>
                 </span>
                 <span className="block overflow-hidden">
                   <span className="reveal-line-inner block">
-                    I design websites and SaaS products
+                    I build software, AI and
                   </span>
                 </span>
                 <span className="block overflow-hidden">
+                  <span className="reveal-line-inner block">systems</span>
+                </span>
+                <span className="block overflow-hidden">
                   <span className="reveal-line-inner block">
-                    that convert, simplify, and scale.
+                    that solve real problems and scale.
                   </span>
                 </span>
               </TextReveal>

@@ -53,7 +53,7 @@ export function About() {
             as="p"
             className="mt-1 text-2xl leading-tight tracking-tight text-neutral-700 sm:text-3xl lg:text-4xl"
           >
-            The person behind the products.
+            The mind behind the products.
           </RevealText>
         </header>
 
@@ -94,20 +94,22 @@ export function About() {
                 as="h2"
                 className="mt-2 text-xl font-semibold tracking-tight sm:text-2xl"
               >
-                Software Engineer &amp; Designer
+                Software Developer &amp; Aspiring Engineer
               </RevealText>
             </div>
 
             <div className="mt-12 space-y-5 text-base leading-relaxed text-neutral-600 sm:text-lg">
               <RevealText as="p">
-                My background sits right at the intersection of deep systems
-                logic and clean, intuitive interface craft. I focus on creating
-                fast, scalable, and beautifully detailed digital experiences.
+                I&apos;m fascinated by the intersection of software engineering,
+                artificial intelligence, and thoughtful design. I enjoy
+                understanding how things work beneath the surface and turning
+                complex ideas into practical, intuitive solutions.
               </RevealText>
               <RevealText as="p">
-                I partner with teams to build high-performance products that
-                solve real problems, from the underlying systems to the final
-                interface.
+                I build software, explore emerging technologies, and experiment
+                with systems that solve real-world problems. From backend logic
+                to polished interfaces, I&apos;m driven by curiosity, continuous
+                learning, and the process of building meaningful things.
               </RevealText>
             </div>
 
@@ -117,7 +119,7 @@ export function About() {
                   Focus
                 </RevealText>
                 <RevealText as="dd" className="mt-1 text-neutral-600">
-                  Engineering &amp; design
+                  Software &amp; AI Engineering
                 </RevealText>
               </div>
               <div>
@@ -125,7 +127,7 @@ export function About() {
                   Specialty
                 </RevealText>
                 <RevealText as="dd" className="mt-1 text-neutral-600">
-                  Digital products
+                  Systems &amp; Digital Products
                 </RevealText>
               </div>
             </dl>

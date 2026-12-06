@@ -1,15 +1,50 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type MouseEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { RevealText } from "./ui/TextReveal";
 
+declare global {
+  interface Window {
+    __triggerPageTransition?: (
+      href: string,
+      callback?: () => void,
+      direction?: "vertical" | "horizontal",
+    ) => void;
+  }
+}
+
 export function Footer() {
+  const router = useRouter();
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [copiedPhone, setCopiedPhone] = useState(false);
 
-  const email = "kiran@example.com";
-  const phone = "+1 (555) 019-2834";
+  const email = "kiranbhan223@gmail.com";
+  const phone = "+977 9741735021";
+
+  const handleInternalNavigation = (
+    event: MouseEvent<HTMLAnchorElement>,
+    href: string,
+  ) => {
+    if (
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
+      return;
+    }
+
+    event.preventDefault();
+    const navigate = () => router.push(href);
+    if (window.__triggerPageTransition) {
+      window.__triggerPageTransition(href, navigate, "horizontal");
+    } else {
+      navigate();
+    }
+  };
 
   const copyToClipboard = (text: string, type: "email" | "phone") => {
     navigator.clipboard.writeText(text);
@@ -30,16 +65,24 @@ export function Footer() {
       <div className="mx-auto flex min-h-[100svh] w-full flex-col px-6 py-7 sm:px-8 sm:py-9 lg:px-10">
         <div className="flex items-start justify-between text-sm font-medium">
           <nav aria-label="Footer navigation" className="flex flex-wrap gap-x-8 gap-y-3">
-            <Link href="/projects" className="transition-colors hover:text-white/60">
+            <Link
+              href="/projects"
+              onClick={(event) => handleInternalNavigation(event, "/projects")}
+              className="transition-colors hover:text-white/60"
+            >
               <RevealText as="span" className="inline-block">Projects</RevealText>
             </Link>
-            <Link href="/about" className="transition-colors hover:text-white/60">
+            <Link
+              href="/about"
+              onClick={(event) => handleInternalNavigation(event, "/about")}
+              className="transition-colors hover:text-white/60"
+            >
               <RevealText as="span" className="inline-block">About</RevealText>
             </Link>
-            <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-white/60">
+            <a href="https://www.linkedin.com/in/kiran-bhandari-274a18440/" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-white/60">
               <RevealText as="span" className="inline-block">LinkedIn</RevealText>
             </a>
-            <a href="https://github.com" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-white/60">
+            <a href="https://github.com/KIRI303" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-white/60">
               <RevealText as="span" className="inline-block">GitHub</RevealText>
             </a>
           </nav>
@@ -57,10 +100,18 @@ export function Footer() {
         <div className="grid items-end gap-8 md:grid-cols-[minmax(0,1fr)_auto] md:gap-10">
           <div className="max-w-xl">
             <p className="mb-5 text-xs text-white/45">
-              <Link href="/projects" className="mr-6 transition-colors hover:text-white">
+              <Link
+                href="/projects"
+                onClick={(event) => handleInternalNavigation(event, "/projects")}
+                className="mr-6 transition-colors hover:text-white"
+              >
                 <RevealText as="span" className="inline-block">Selected work</RevealText>
               </Link>
-              <Link href="/about" className="transition-colors hover:text-white">
+              <Link
+                href="/about"
+                onClick={(event) => handleInternalNavigation(event, "/about")}
+                className="transition-colors hover:text-white"
+              >
                 <RevealText as="span" className="inline-block">About me</RevealText>
               </Link>
             </p>

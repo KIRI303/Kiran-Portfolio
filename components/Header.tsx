@@ -8,7 +8,11 @@ import gsap from "gsap";
 
 declare global {
   interface Window {
-    __triggerPageTransition?: (href: string, callback?: () => void) => void;
+    __triggerPageTransition?: (
+      href: string,
+      callback?: () => void,
+      direction?: "vertical" | "horizontal",
+    ) => void;
   }
 }
 
