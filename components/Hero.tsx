@@ -23,22 +23,21 @@ gsap.registerPlugin(ScrollTrigger);
 type SkillCard = {
   name: string;
   icon: { path: string } | null;
-  color: string;
   mark?: string;
 };
 
 const skills: SkillCard[] = [
-  { name: "Python", icon: siPython, color: "#3776ab" },
-  { name: "Rust", icon: siRust, color: "#dea584" },
-  { name: "RESTAPI", icon: null, color: "#e5e7eb", mark: "API" },
-  { name: "FASTAPI", icon: siFastapi, color: "#009688" },
-  { name: "MONGODB", icon: siMongodb, color: "#47a248" },
-  { name: "SUPABASE", icon: siSupabase, color: "#3ecf8e" },
-  { name: "POSTGRESQL", icon: siPostgresql, color: "#4169e1" },
-  { name: "REACT", icon: siReact, color: "#61dafb" },
-  { name: "GIT", icon: siGit, color: "#f05032" },
-  { name: "LINUX", icon: siLinux, color: "#fcc624" },
-  { name: "DOCKER", icon: siDocker, color: "#2496ed" },
+  { name: "Python", icon: siPython },
+  { name: "Rust", icon: siRust },
+  { name: "RESTAPI", icon: null, mark: "API" },
+  { name: "FASTAPI", icon: siFastapi },
+  { name: "MONGODB", icon: siMongodb },
+  { name: "SUPABASE", icon: siSupabase },
+  { name: "POSTGRESQL", icon: siPostgresql },
+  { name: "REACT", icon: siReact },
+  { name: "GIT", icon: siGit },
+  { name: "LINUX", icon: siLinux },
+  { name: "DOCKER", icon: siDocker },
 ];
 
 export function Hero() {
@@ -50,6 +49,7 @@ export function Hero() {
   const orbitTweenRef = useRef<gsap.core.Tween | null>(null);
   const rotateXToRef = useRef<ReturnType<typeof gsap.quickTo> | null>(null);
   const rotateYToRef = useRef<ReturnType<typeof gsap.quickTo> | null>(null);
+  const hoveredCardIndexRef = useRef<number | null>(null);
 
   useEffect(() => {
     const handleReset = () => {
@@ -116,7 +116,10 @@ export function Hero() {
             rotateY: Math.cos(angle) * 42,
             rotateZ: Math.cos(angle) * 4,
             autoAlpha: 0.7 + depth * 0.3,
-            zIndex: 25 + Math.round(depth * 50),
+            zIndex:
+              hoveredCardIndexRef.current === index
+                ? 100
+                : 25 + Math.round(depth * 50),
           });
         });
       };
@@ -244,34 +247,24 @@ export function Hero() {
     rotateYToRef.current?.(0);
   };
 
-  const handleCardEnter = (card: HTMLButtonElement) => {
+  const handleCardEnter = (card: HTMLDivElement, index: number) => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    orbitTweenRef.current?.timeScale(0.14);
-    gsap.to(card, { scale: 1.1, duration: 0.45, ease: "power3.out" });
+    hoveredCardIndexRef.current = index;
+    orbitTweenRef.current?.pause();
+    const orbitCard = card.closest(".skill-orbit-card");
+    if (orbitCard) gsap.set(orbitCard, { zIndex: 100 });
+    gsap.to(card, { scale: 1.5, duration: 0.4, ease: "power3.out" });
   };
 
-  const handleCardLeave = (card: HTMLButtonElement) => {
+  const handleCardLeave = (card: HTMLDivElement, index: number) => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    orbitTweenRef.current?.timeScale(1);
-    gsap.to(card, { scale: 1, duration: 0.45, ease: "power3.out" });
-  };
-
-  const handleCardClick = (card: HTMLButtonElement) => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    gsap.killTweensOf(card, "rotationY");
-    gsap.fromTo(
-      card,
-      { rotationY: 0 },
-      {
-        rotationY: 360,
-        duration: 1.15,
-        ease: "power2.inOut",
-        onComplete: () => gsap.set(card, { rotationY: 0 }),
-      },
-    );
+    if (hoveredCardIndexRef.current === index) {
+      hoveredCardIndexRef.current = null;
+    }
+    orbitTweenRef.current?.resume();
+    gsap.to(card, { scale: 1, duration: 0.4, ease: "power3.out" });
   };
 
   return (
@@ -295,40 +288,55 @@ export function Hero() {
 
           <h2
             ref={sceneTitleRef}
-            className="pointer-events-none absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap text-[clamp(2rem,8.3vw,10rem)] font-bold leading-[0.82] tracking-[-0.075em] text-[#252421]"
+            className="pointer-events-none absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap text-[#252421]"
           >
-            I&apos;M KIRAN BHANDARI
+            <span className="absolute -top-[0.72em] left-0 font-mono text-[clamp(0.65rem,1.1vw,1rem)] font-medium tracking-[0.2em]">
+              I&apos;M
+            </span>
+            <span className="block text-[clamp(2rem,8.3vw,10rem)] font-bold leading-[0.82] tracking-[-0.075em]">
+              KIRAN BHANDARI
+            </span>
           </h2>
 
-          {skills.map((skill) => (
+          {skills.map((skill, index) => (
             <div
               key={skill.name}
               className="skill-orbit-card pointer-events-auto absolute left-1/2 top-1/2 z-20"
               style={{ transformStyle: "preserve-3d" }}
             >
-              <button
-                type="button"
-                aria-label={`Rotate ${skill.name} skill card`}
-                onPointerEnter={(event) => handleCardEnter(event.currentTarget)}
-                onPointerLeave={(event) => handleCardLeave(event.currentTarget)}
-                onFocus={(event) => handleCardEnter(event.currentTarget)}
-                onBlur={(event) => handleCardLeave(event.currentTarget)}
-                onClick={(event) => handleCardClick(event.currentTarget)}
-                className="flex h-20 w-20 flex-col items-center justify-center gap-1 border border-white/25 bg-[#17161d] text-white shadow-[0_12px_35px_rgba(0,0,0,0.2)] transition-colors hover:border-white/70 md:motion-safe:cursor-none sm:h-28 sm:w-28"
-                style={{
-                  transformStyle: "preserve-3d",
-                  backfaceVisibility: "hidden",
-                }}
+              <div
+                role="img"
+                aria-label={`${skill.name} logo card`}
+                tabIndex={0}
+                onPointerEnter={(event) =>
+                  handleCardEnter(event.currentTarget, index)
+                }
+                onPointerLeave={(event) =>
+                  handleCardLeave(event.currentTarget, index)
+                }
+                onFocus={(event) =>
+                  handleCardEnter(event.currentTarget, index)
+                }
+                onBlur={(event) =>
+                  handleCardLeave(event.currentTarget, index)
+                }
+                className="group relative flex h-24 w-20 flex-col items-center justify-center gap-1 overflow-visible border border-white/20 bg-[#09090b] px-2 pt-2 text-[#c1c3c6] shadow-[0_10px_28px_rgba(0,0,0,0.28)] md:motion-safe:cursor-none sm:h-28 sm:w-24"
               >
                 <span
                   aria-hidden="true"
-                  className="flex h-9 w-9 items-center justify-center"
-                  style={{ color: skill.color }}
+                  className="pointer-events-none absolute -inset-2 border border-[#c1c3c6]/75 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100"
+                />
+                <span className="absolute left-1.5 top-1.5 font-mono text-[6px] uppercase tracking-[0.12em] text-[#c1c3c6]/45 sm:left-2 sm:top-2 sm:text-[7px]">
+                  FIG. {String(index + 1).padStart(2, "0")}
+                </span>
+                <span
+                  aria-hidden="true"
+                  className="flex h-8 w-8 items-center justify-center fill-current text-[#c1c3c6] sm:h-9 sm:w-9"
                 >
                   {skill.icon ? (
                     <svg
                       viewBox="0 0 24 24"
-                      className="h-full w-full fill-current"
+                      className="h-full w-full"
                     >
                       <path d={skill.icon.path} />
                     </svg>
@@ -338,10 +346,13 @@ export function Hero() {
                     </span>
                   )}
                 </span>
-                <span className="text-[9px] uppercase tracking-[0.15em] text-white/65 sm:text-[11px]">
+                <span className="font-sans text-[8px] uppercase tracking-[0.12em] text-[#c1c3c6]/85 sm:text-[9px]">
                   {skill.name}
                 </span>
-              </button>
+                <span className="absolute bottom-1.5 right-1.5 font-mono text-[6px] tracking-[0.08em] text-[#c1c3c6]/45 sm:bottom-2 sm:right-2 sm:text-[7px]">
+                  {String(index + 1).padStart(2, "0")}/{String(skills.length).padStart(2, "0")}
+                </span>
+              </div>
             </div>
           ))}
         </div>
